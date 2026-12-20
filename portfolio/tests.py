@@ -533,6 +533,15 @@ class PagesTests(TestCase):
         self.assertEqual(Formation(starting_date=date(2021, 1, 1), ending_date=date(2021, 6, 30)).years(), '2021')
         self.assertEqual(Formation().years(), '')
 
+    def test_item_period(self):
+        self.assertEqual(
+            Experience(starting_date=date(2023, 9, 1), ending_date=date(2024, 6, 30)).period(),
+            'septembre 2023 – juin 2024')
+        self.assertEqual(Project(starting_date=date(2022, 3, 1), ending_date=date(2022, 3, 20)).period(), 'mars 2022')
+        # Sans date de fin, l'élément est en cours : un mois seul laisserait croire qu'il n'a duré qu'un mois
+        self.assertEqual(Experience(starting_date=date(2025, 3, 31)).period(), 'depuis mars 2025')
+        self.assertEqual(Project().period(), '')
+
     def test_home_loads_no_third_party_stylesheet_or_font(self):
         # Feuilles de style, police et icônes sont servies par le site lui-même
         response = self.client.get('/')

@@ -9,7 +9,10 @@ LINK_TAG = re.compile(r'<a\s[^>]*>|</a>')
 
 
 def period_label(start, end):
-    """« septembre 2023 – juin 2024 » ; un seul mois si les deux dates tombent le même, rien sans date."""
+    """« septembre 2023 – juin 2024 » ; un seul mois si les deux dates tombent le même,
+    « depuis mars 2025 » sans date de fin, rien sans date."""
+    if start and not end:
+        return f"depuis {date_format(start, 'F Y')}"
     months = dict.fromkeys(date_format(day, 'F Y') for day in (start, end) if day)
     return ' – '.join(months)
 
