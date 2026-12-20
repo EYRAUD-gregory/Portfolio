@@ -92,7 +92,8 @@ def portfolio_view(request):
         'project_ideas': [p for p in projects if p.is_idea],
         'formations': Formation.objects.all().order_by(NEWEST_FIRST),
         'experiences': experiences,
-        'categories': Category.objects.prefetch_related('skills').all(),
+        # Catégories dans leur ordre de création, compétences par ordre alphabétique, comme sur les cartes
+        'categories': Category.objects.order_by('pk').prefetch_related(skills),
         # Graphe du bandeau et fenêtre de détail : des valeurs, que le script écrit en texte
         'graph': graph,
         # Sans rien à relier, le bandeau se passe du graphe

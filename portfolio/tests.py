@@ -556,6 +556,23 @@ class PagesTests(TestCase):
         self.assertContains(response, '<li>Techno 9</li>', count=4)
         self.assertNotContains(response, 'class="more"')
 
+    def test_skills_section_order(self):
+        # Catégories dans leur ordre de création, compétences par ordre alphabétique. Sans ordre demandé,
+        # la base rend les lignes comme elle les range : renommer une catégorie suffit à la déplacer.
+        ia = Category.objects.create(name='IA et Data Science')
+        donnees = Category.objects.create(name='Données')
+        ia.name = 'IA'
+        ia.save()
+        for name in ('RAG', 'Agents IA', 'LLM'):
+            Skill.objects.create(name=name, category=ia)
+        Skill.objects.create(name='Neo4j', category=donnees)
+
+        content = self.client.get('/').content.decode()
+
+        self.assertLess(content.index('<h3>IA</h3>'), content.index('<h3>Données</h3>'))
+        self.assertLess(content.index('<li>Agents IA</li>'), content.index('<li>LLM</li>'))
+        self.assertLess(content.index('<li>LLM</li>'), content.index('<li>RAG</li>'))
+
     def test_home_loads_no_third_party_stylesheet_or_font(self):
         # Feuilles de style, police et icônes sont servies par le site lui-même
         response = self.client.get('/')
