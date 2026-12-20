@@ -542,6 +542,20 @@ class PagesTests(TestCase):
         self.assertEqual(Experience(starting_date=date(2025, 3, 31)).period(), 'depuis mars 2025')
         self.assertEqual(Project().period(), '')
 
+    def test_cards_show_every_skill(self):
+        # Aucune techno cachée derrière un « +N » : une carte les montre toutes
+        category = Category.objects.create(name='Langages')
+        skills = [Skill.objects.create(name=f'Techno {n}', category=category) for n in range(1, 10)]
+        Experience.objects.create(title='Poste', description='Description').skills.set(skills)
+        Project.objects.create(title='Projet', description='Description').skills.set(skills)
+        Project.objects.create(title='Idée', description='Description', status=Project.Status.IDEA).skills.set(skills)
+
+        response = self.client.get('/')
+
+        # Une fois par carte, plus une fois dans la section Compétences
+        self.assertContains(response, '<li>Techno 9</li>', count=4)
+        self.assertNotContains(response, 'class="more"')
+
     def test_home_loads_no_third_party_stylesheet_or_font(self):
         # Feuilles de style, police et icônes sont servies par le site lui-même
         response = self.client.get('/')

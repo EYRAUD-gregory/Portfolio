@@ -226,7 +226,6 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
   padding: 1px 9px; border: 1px solid var(--line); border-radius: 6px; font-size: .82rem; line-height: 1.7; background: var(--surface);
   transition: transform .15s, border-color .15s, color .15s;
 }
-.tags .more { border-color: transparent; background: transparent; color: var(--muted); padding-inline: 2px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .link { font: 600 .88rem var(--font-title); text-decoration: none; }
 .link:hover { text-decoration: underline; }

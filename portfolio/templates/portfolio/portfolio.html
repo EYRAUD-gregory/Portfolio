@@ -93,7 +93,7 @@
                         <h3>{{ experience.title }}</h3>
                         {% if experience.company %}<p class="xp-company">{{ experience.company }}</p>{% endif %}
                         <p class="xp-topic">{{ experience.card_summary }}</p>
-                        {% include "portfolio/_tags.html" with skills=experience.skills.all cut=":8" extra=-8 %}
+                        {% include "portfolio/_tags.html" with skills=experience.skills.all %}
                         <div class="actions">
                             <button type="button" class="button button-quiet button-small" data-open="{{ experience.anchor }}">Détails</button>
                         </div>
@@ -140,7 +140,7 @@
                         <h3>{{ project.title }}</h3>
                         {% if project.period %}<p class="date">{{ project.period }}</p>{% endif %}
                         <p class="summary">{{ project.card_summary }}</p>
-                        {% include "portfolio/_tags.html" with skills=project.skills.all cut=":6" extra=-6 %}
+                        {% include "portfolio/_tags.html" with skills=project.skills.all %}
                         <div class="actions">
                             <button type="button" class="button button-quiet button-small" data-open="{{ project.anchor }}">Détails</button>
                             {% for link in project.links %}<a class="link" href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }} ↗</a>{% endfor %}
@@ -160,7 +160,7 @@
                     <div class="idea-body">
                         <h3>{{ idea.title }}</h3>
                         <p class="summary">{{ idea.card_summary }}</p>
-                        {% include "portfolio/_tags.html" with skills=idea.skills.all cut=":4" extra=-4 %}
+                        {% include "portfolio/_tags.html" with skills=idea.skills.all %}
                         <button type="button" class="button button-quiet button-small" data-open="{{ idea.anchor }}">Détails</button>
                     </div>
                 </article>
