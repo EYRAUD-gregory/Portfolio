@@ -2,6 +2,7 @@ from datetime import date
 from unittest import mock
 
 import io
+import json
 import os
 import runpy
 import urllib.error
@@ -12,6 +13,7 @@ from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import CommandError, call_command
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
@@ -744,6 +746,63 @@ class ProfileAdminTests(TestCase):
 
         with self.assertLogs('django.request', level='WARNING'):
             self.assertEqual(self.client.get(add_url).status_code, 403)
+
+
+class ImportContentTests(TestCase):
+    def setUp(self):
+        self.profile = Profile.objects.create(name='Nom', bio='Bio', contact_email='moi@exemple.test')
+        languages = Category.objects.create(name='Langages')
+        self.python = Skill.objects.create(name='Python', category=languages)
+        self.project = Project.objects.create(title='Projet', description='Déjà là', image='projects/factice.png')
+        self.project.skills.set([self.python, Skill.objects.create(name='Java', category=languages)])
+
+    def export(self):
+        out = io.StringIO()
+        call_command('dumpdata', 'portfolio', stdout=out)
+        rows = json.loads(out.getvalue())
+        for row in rows:
+            for value in row['fields'].values():
+                # L'ordre des liens n'est pas garanti d'une base à l'autre
+                if isinstance(value, list):
+                    value.sort()
+        return rows
+
+    def publish(self, text):
+        with mock.patch('sys.stdin', io.TextIOWrapper(io.BytesIO(text.encode()))):
+            call_command('importer_contenu', '-', stdout=io.StringIO())
+
+    def test_export_replaces_the_whole_content(self):
+        exported = self.export()
+        self.project.delete()
+        self.python.delete()
+        Profile.objects.update(name='Autre nom')
+        Experience.objects.create(title='Absente de l\'export', description='Retirée')
+
+        self.publish(json.dumps(exported))
+
+        self.assertEqual(self.export(), exported)
+        # Les compteurs suivent : un ajout ne tombe pas sur un identifiant déjà pris
+        Project.objects.create(title='Suivant', description='Ajouté après')
+
+    def test_refused_export_changes_nothing(self):
+        exported = self.export()
+        project = next(row for row in exported if row['model'] == 'portfolio.project')
+        user = {'model': 'auth.user', 'pk': 1, 'fields': {'username': 'intrus', 'password': '!'}}
+        dangling = {**project, 'fields': {**project['fields'], 'skills': [99999]}}
+        unknown = {**project, 'fields': {**project['fields'], 'nouveau_champ': 'x'}}
+
+        for name, text, message in (
+            ('illisible', '[{"model": ', 'illisible'),
+            ('champ inconnu', json.dumps(exported + [unknown]), 'illisible'),
+            ('compte', json.dumps(exported + [user]), 'auth.User'),
+            ('vide', '[]', 'aucun profil'),
+            ('partiel', json.dumps([project]), 'aucun profil'),
+            ('lien cassé', json.dumps([row for row in exported if row is not project] + [dangling]), 'incohérent'),
+        ):
+            with self.subTest(name), self.assertRaisesMessage(CommandError, message):
+                self.publish(text)
+            self.assertEqual(self.export(), exported)
+        self.assertFalse(User.objects.exists())
 
 
 class MergeIdeasMigrationTests(TransactionTestCase):
