@@ -175,6 +175,8 @@ EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')  # Compte SMTP utilisé pour envo
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')  # Mot de passe de ce compte
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', default=True)
 EMAIL_USE_SSL = False
+# Sans délai, un serveur mail muet ferait attendre le visiteur sans fin, au lieu d'afficher l'erreur
+EMAIL_TIMEOUT = 10
 
 # Formulaire de contact : expéditeur = adresse du compte SMTP, destinataire = la mienne
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')

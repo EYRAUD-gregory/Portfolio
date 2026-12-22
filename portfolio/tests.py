@@ -5,6 +5,7 @@ import io
 import json
 import os
 import runpy
+import socket
 import urllib.error
 
 from django.conf import settings
@@ -141,6 +142,21 @@ class ContactFormTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Votre message n&#x27;a pas pu être envoyé.")
         self.assertNotContains(response, 'Votre message a été envoyé avec succès !')
+
+    def test_silent_mail_server_does_not_keep_the_visitor_waiting(self):
+        self.assertIsNotNone(settings.EMAIL_TIMEOUT)
+        # Ce serveur accepte la connexion, puis ne répond jamais
+        with socket.create_server(('127.0.0.1', 0)) as server, override_settings(
+            EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend',
+            EMAIL_HOST='127.0.0.1',
+            EMAIL_PORT=server.getsockname()[1],
+            EMAIL_TIMEOUT=0.2,
+        ):
+            with self.assertLogs('portfolio.views', level='ERROR') as logs:
+                response = self.client.post('/', self.valid_data)
+
+        self.assertIn('TimeoutError', logs.output[0])
+        self.assertContains(response, "Votre message n&#x27;a pas pu être envoyé.")
 
     def test_company_and_phone_are_no_longer_collected(self):
         # Champs retirés : forgés à la main, ils ne doivent pas arriver dans le mail
