@@ -226,6 +226,10 @@ LOGGING = {
 
 # HTTPS : actif hors DEBUG. Le reverse proxy termine TLS et transmet X-Forwarded-Proto.
 SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', default=not DEBUG)
+# HSTS : durée, en secondes, pendant laquelle un navigateur déjà venu n'accepte plus que HTTPS.
+# Il s'y tient même si HTTPS tombe en panne : commencer court (3600), puis allonger.
+# Volontairement sans les sous-domaines ni le préchargement (W005 et W021 de check --deploy).
+SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_HSTS_SECONDS', '0'))
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

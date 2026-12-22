@@ -704,6 +704,10 @@ class SettingsTests(SimpleTestCase):
             with self.subTest(env=env):
                 self.assertEqual(self.load(**env)['ROOT_URLCONF'], urlconf)
 
+    def test_hsts_is_off_until_a_duration_is_given(self):
+        self.assertEqual(self.load()['SECURE_HSTS_SECONDS'], 0)
+        self.assertEqual(self.load(DJANGO_HSTS_SECONDS='3600')['SECURE_HSTS_SECONDS'], 3600)
+
 
 @override_settings(
     ROOT_URLCONF='myportfolio.urls_admin',
