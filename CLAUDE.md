@@ -51,8 +51,9 @@ Une étape = un commit. Ne pas enchaîner l'étape suivante si la vérification 
   Le correctif touche les deux côtés en une passe : affichage en `textContent`, retours à la ligne en CSS.
 - **Postgres ne publie jamais de port.** Docker contourne le pare-feu de l'hôte ; seul le service web
   l'atteint, par le réseau interne du compose.
-- **`/admin/`** sera restreint au réseau privé au niveau du reverse proxy : ne pas y ajouter de vue
-  publique, ne pas créer d'autre route d'administration.
+- **`/admin/`** n'existe que là où `DJANGO_ADMIN` est actif (par défaut : seulement en `DEBUG`), jamais en
+  ligne : le contenu se prépare en local, puis se publie. Ne pas y ajouter de vue publique, ne pas créer
+  d'autre route d'administration.
 - Les données (base + médias) n'existent qu'en un exemplaire : **aucune commande destructive** sur un
   volume ou un dump (`down -v`, `flush`, `DROP`) sans confirmation explicite.
 

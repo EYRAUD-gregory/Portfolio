@@ -82,7 +82,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'myportfolio.urls'
+# L'admin n'est servi que là où le contenu se prépare. En ligne il n'existe pas : ni page de connexion,
+# ni compte, ni envoi de fichiers à attaquer.
+ADMIN_ENABLED = env_bool('DJANGO_ADMIN', default=DEBUG)
+ROOT_URLCONF = 'myportfolio.urls_admin' if ADMIN_ENABLED else 'myportfolio.urls'
 
 TEMPLATES = [
     {

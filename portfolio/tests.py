@@ -2,8 +2,11 @@ from datetime import date
 from unittest import mock
 
 import io
+import os
+import runpy
 import urllib.error
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.cache import cache
@@ -296,6 +299,12 @@ class PagesTests(TestCase):
         self.assertContains(response, 'Page introuvable', status_code=404)
         self.assertContains(response, '/static/portfolio/styles.css', status_code=404)
         self.assertContains(response, '<span class="brand-mark">PN</span>', status_code=404)
+
+    @override_settings(ROOT_URLCONF='myportfolio.urls')
+    def test_admin_does_not_exist_on_the_public_site(self):
+        for url in ('/admin/', '/admin', '/admin/login/', '/%61dmin/', '/ADMIN/'):
+            with self.subTest(url=url), self.assertLogs('django.request', level='WARNING'):
+                self.assertContains(self.client.get(url), 'Page introuvable', status_code=404)
 
     def test_server_error_shows_the_site_500_page_without_the_database(self):
         client = self.client_class(raise_request_exception=False)
@@ -678,7 +687,26 @@ class GraphDataTests(TestCase):
         })
 
 
+class SettingsTests(SimpleTestCase):
+    def load(self, **env):
+        # settings.py relu avec un environnement choisi, sans .env, et sans toucher aux réglages des tests
+        env.setdefault('DATABASE_URL', 'sqlite://:memory:')
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch('dotenv.load_dotenv'):
+            return runpy.run_path(str(settings.BASE_DIR / 'myportfolio' / 'settings.py'))
+
+    def test_admin_is_served_only_where_it_is_enabled(self):
+        for env, urlconf in (
+            ({}, 'myportfolio.urls'),
+            ({'DJANGO_DEBUG': 'True'}, 'myportfolio.urls_admin'),
+            ({'DJANGO_ADMIN': 'True'}, 'myportfolio.urls_admin'),
+            ({'DJANGO_DEBUG': 'True', 'DJANGO_ADMIN': 'False'}, 'myportfolio.urls'),
+        ):
+            with self.subTest(env=env):
+                self.assertEqual(self.load(**env)['ROOT_URLCONF'], urlconf)
+
+
 @override_settings(
+    ROOT_URLCONF='myportfolio.urls_admin',
     STORAGES={
         'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
         'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},

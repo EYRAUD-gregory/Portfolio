@@ -15,14 +15,13 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 # urls.py
-from django.contrib import admin
 from django.urls import path, include
 
 from django.conf import settings
 from django.conf.urls.static import static  # Importer static ici
 
+# Routes publiques. L'admin n'en fait pas partie : voir urls_admin.py
 urlpatterns = [
-    path('admin/', admin.site.urls),
     path('', include('portfolio.urls')),
 ]
 
