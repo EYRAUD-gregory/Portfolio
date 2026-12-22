@@ -306,6 +306,23 @@ class PagesTests(TestCase):
             with self.subTest(url=url), self.assertLogs('django.request', level='WARNING'):
                 self.assertContains(self.client.get(url), 'Page introuvable', status_code=404)
 
+    def test_pages_may_only_load_from_the_site_and_turnstile(self):
+        for url in ('/', '/mentions-legales/', '/nexiste-pas/'):
+            with self.subTest(url=url):
+                policy = self.client.get(url).headers['Content-Security-Policy']
+
+                self.assertTrue(policy.startswith("default-src 'none'; "))
+                self.assertIn("; script-src 'self' https://challenges.cloudflare.com; ", policy)
+                self.assertIn("; frame-src https://challenges.cloudflare.com; ", policy)
+                self.assertNotIn('unsafe', policy)
+
+    @override_settings(DEBUG=True)
+    def test_debug_error_pages_keep_their_own_styles(self):
+        response = self.client.get('/nexiste-pas/')
+
+        self.assertContains(response, '<style', status_code=404)
+        self.assertNotIn('Content-Security-Policy', response.headers)
+
     def test_server_error_shows_the_site_500_page_without_the_database(self):
         client = self.client_class(raise_request_exception=False)
         with mock.patch('portfolio.views.legal_context', side_effect=RuntimeError('panne')), \
@@ -597,7 +614,7 @@ class PagesTests(TestCase):
         self.assertNotContains(response, 'w3.css')
         self.assertNotContains(response, 'w3-')
         self.assertNotContains(response, 'font-awesome')
-        # Aucun style ni script écrit dans la page : une politique de sécurité stricte reste possible
+        # Aucun style ni script écrit dans la page : la politique de sécurité (CSP) les bloquerait
         self.assertNotContains(response, '<style')
         self.assertNotContains(response, ' style="')
         self.assertNotContains(response, '<script>')

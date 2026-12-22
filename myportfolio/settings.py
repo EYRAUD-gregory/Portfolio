@@ -74,6 +74,8 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    # Après WhiteNoise : l'en-tête ne concerne que les pages
+    'myportfolio.middleware.ContentSecurityPolicyMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -230,6 +232,23 @@ SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', default=not DEBUG)
 # Il s'y tient même si HTTPS tombe en panne : commencer court (3600), puis allonger.
 # Volontairement sans les sous-domaines ni le préchargement (W005 et W021 de check --deploy).
 SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_HSTS_SECONDS', '0'))
+
+# Politique de sécurité du contenu (CSP) : les seules sources que le navigateur peut charger dans nos
+# pages. Tout le reste est refusé, y compris un script ou un style écrit dans le HTML.
+# Même nom et même format que le réglage intégré à Django 6 : à la montée de version, son middleware
+# remplacera myportfolio/middleware.py.
+TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com'
+SECURE_CSP = {
+    'default-src': ["'none'"],
+    'script-src': ["'self'", TURNSTILE_ORIGIN],
+    'style-src': ["'self'"],
+    'img-src': ["'self'"],
+    'font-src': ["'self'"],
+    'frame-src': [TURNSTILE_ORIGIN],
+    'form-action': ["'self'"],
+    'base-uri': ["'none'"],
+    'frame-ancestors': ["'none'"],
+}
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
