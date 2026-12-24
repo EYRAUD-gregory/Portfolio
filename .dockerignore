@@ -10,6 +10,7 @@ sauvegardes/
 *.dump
 media/
 staticfiles/
+docs/
 .idea/
 .claude/
 
