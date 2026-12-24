@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.mail import EmailMessage
 from django.db.models import F, Prefetch
+from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
@@ -122,6 +123,17 @@ def privacy_policy(request):
 
 def mentions_legales(request):
     return render(request, 'portfolio/mentions_legales.html', legal_context())
+
+
+def robots_txt(request):
+    # Tout est ouvert. L'admin n'est pas citée : elle n'existe pas en ligne
+    lines = ['User-agent: *', 'Allow: /', '', f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}"]
+    return HttpResponse('\n'.join(lines) + '\n', content_type='text/plain; charset=utf-8')
+
+
+def favicon(request):
+    # Temporaire : le nom du fichier porte une empreinte, qui change avec l'icône
+    return redirect(static('images/favicon.svg'))
 
 
 def page_not_found(request, exception):

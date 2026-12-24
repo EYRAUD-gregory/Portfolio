@@ -318,6 +318,25 @@ class PagesTests(TestCase):
         self.assertContains(response, '/static/portfolio/styles.css', status_code=404)
         self.assertContains(response, '<span class="brand-mark">PN</span>', status_code=404)
 
+    def test_robots_txt_allows_everything_and_points_to_the_sitemap(self):
+        response = self.client.get('/robots.txt')
+
+        self.assertEqual(response.headers['Content-Type'], 'text/plain; charset=utf-8')
+        self.assertEqual(
+            response.content.decode(),
+            'User-agent: *\nAllow: /\n\nSitemap: http://testserver/sitemap.xml\n')
+
+    def test_favicon_ico_leads_to_the_site_icon(self):
+        self.assertRedirects(
+            self.client.get('/favicon.ico'), '/static/images/favicon.svg', fetch_redirect_response=False)
+
+    def test_sitemap_lists_the_public_pages(self):
+        response = self.client.get('/sitemap.xml')
+
+        self.assertContains(response, '<loc>', count=3)
+        for path in ('/', '/mentions-legales/', '/politique-de-confidentialite/'):
+            self.assertContains(response, f'<loc>http://testserver{path}</loc>')
+
     @override_settings(ROOT_URLCONF='myportfolio.urls')
     def test_admin_does_not_exist_on_the_public_site(self):
         for url in ('/admin/', '/admin', '/admin/login/', '/%61dmin/', '/ADMIN/'):
