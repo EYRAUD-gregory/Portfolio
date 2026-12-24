@@ -59,3 +59,7 @@ docker compose exec web python manage.py test
 - **Les conteneurs ont le minimum de droits.** L'application ne tourne pas en root, et la base ne publie aucun port.
 
 En production, le site tourne sur un VPS, derrière un reverse proxy.
+
+## Licence
+
+Le code est sous [licence MIT](LICENSE). Les textes et les images du site ne sont pas concernés : ils restent réservés. La police Montserrat a sa propre licence, la [SIL Open Font License 1.1](static/vendor/montserrat/OFL.txt).
